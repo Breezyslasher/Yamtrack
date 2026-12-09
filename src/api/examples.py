@@ -911,21 +911,6 @@ TRACKED_EPISODE_EXAMPLE = _example(
     },
 )
 
-WATCH_PROVIDER_LIST_EXAMPLE = _example(
-    "Watch provider list",
-    {
-        "region": "US",
-        "results": [
-            {
-                "provider_id": 8,
-                "provider_name": "Netflix",
-                "image": "https://image.tmdb.org/t/p/w500/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
-                "display_priority": 0,
-            },
-        ],
-    },
-)
-
 _MEDIA_TYPE_PREFERENCES = {
     media_type: {
         f"{media_type}_enabled": True,
@@ -1016,4 +1001,19 @@ SEARCH_CACHE_CLEARED_EXAMPLE = _example("Search cache cleared", {"deleted": 12})
 PUBLIC_PROFILE_EXAMPLE = _example(
     "Public profile",
     {"username": "alice", "enabled_media_types": ["tv", "movie", "anime"]},
+)
+
+WATCH_PROVIDER_LIST_EXAMPLE = _example(
+    "Watch provider list",
+    {
+        "region": "US",
+        "results": [
+            {
+                "provider_id": 8,
+                "provider_name": "Netflix",
+                "image": "https://image.tmdb.org/t/p/w500/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+                "display_priority": 0,
+            },
+        ],
+    },
 )
