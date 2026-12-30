@@ -323,6 +323,44 @@
         </div>
       {% endif %}
 
+      {% if mdblist_enabled %}
+        <div class="border-t border-gray-600 my-5"></div>
+
+        {# Ratings from other sites #}
+        <div class="mb-5">
+          <div class="flex items-center mb-4">
+            {% include "app/icons/star.svg" with classes="w-5 h-5 text-indigo-400 mr-2" %}
+            <h3 class="text-lg font-semibold">{% trans "Ratings" %}</h3>
+          </div>
+          <p class="text-gray-400 mb-4 text-sm">
+            {% trans "Choose the ratings from other sites to show on the details of movies, TV shows and anime." %}
+          </p>
+
+          <div class="grid gap-3 md:grid-cols-3">
+            {% for source, name in rating_source_choices %}
+              <div class="flex items-center justify-between p-3 bg-[#39404b] rounded-md">
+                <span class="text-gray-200 text-sm">{{ name }}</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input class="sr-only peer"
+                         type="checkbox"
+                         name="rating_sources"
+                         value="{{ source }}"
+                         {% if source in user.rating_sources %}checked{% endif %}>
+                  <div class="w-9 h-5 bg-gray-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-px after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-indigo-600">
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="text-xs text-gray-400 mt-3">
+            {% trans "Data via" %} <a href="https://mdblist.com"
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      class="text-indigo-400 hover:text-indigo-300">MDBList</a>
+          </p>
+        </div>
+      {% endif %}
+
       <div class="border-t border-gray-600 my-5"></div>
 
       {# Media Types Settings #}

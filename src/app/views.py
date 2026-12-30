@@ -31,7 +31,7 @@ from app.models import (
     Status,
     UserMessage,
 )
-from app.providers import justwatch, manual, services, tmdb
+from app.providers import justwatch, manual, mdblist, services, tmdb
 from app.templatetags import app_tags
 from events.models import Event
 from users.models import (
@@ -316,6 +316,31 @@ def media_search(request):
     return render(request, "app/search.html", context)
 
 
+def get_external_ratings(user, media_type, source, media_id):
+    """Return the ratings from other sites the user picked, empty when none."""
+    if not (
+        user.rating_sources
+        and mdblist.is_enabled()
+        and mdblist.supports(media_type, source)
+    ):
+        return []
+
+    try:
+        ratings = mdblist.media_ratings(media_type, source, media_id)
+    except services.ProviderAPIError:
+        # The ratings are extra information, the page works without them
+        logger.warning("Could not get the MDBList ratings of %s %s", source, media_id)
+        return []
+
+    by_source = {rating["source"]: rating for rating in ratings}
+    picked = []
+    for rating_source in user.rating_sources:
+        rating = by_source.get(rating_source)
+        if rating and (display := mdblist.display_value(rating)):
+            picked.append({**rating, "display": display})
+    return picked
+
+
 @require_GET
 def media_details(request, source, media_type, media_id, title):  # noqa: ARG001 title for URL
     """Return the details page for a media item."""
@@ -367,6 +392,9 @@ def media_details(request, source, media_type, media_id, title):  # noqa: ARG001
     context = {
         "media": media_metadata,
         "media_type": media_type,
+        "external_ratings": get_external_ratings(
+            request.user, media_type, source, media_id
+        ),
         "can_change_cover": api_helpers.can_change_cover(media_type, source),
         "user_medias": user_medias,
         "current_instance": current_instance,

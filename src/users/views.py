@@ -15,7 +15,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from django_celery_beat.models import PeriodicTask
 
 from app.models import Item, MediaTypes
-from app.providers import tmdb
+from app.providers import mdblist, tmdb
 from events import apprise_client
 from users.forms import NotificationSettingsForm, PasswordChangeForm, UserUpdateForm
 from users.models import (
@@ -243,6 +243,8 @@ def preferences(request):
                 "watch_provider_choices": watch_provider_regions,
                 "watch_price_quality_choices": WatchPriceQualityChoices.choices,
                 "justwatch_enabled": settings.JUSTWATCH_ENABLED,
+                "mdblist_enabled": mdblist.is_enabled(),
+                "rating_source_choices": mdblist.SOURCE_NAMES.items(),
             },
         )
 
@@ -292,6 +294,13 @@ def preferences(request):
     price_quality = request.POST.get("watch_price_quality")
     if price_quality in WatchPriceQualityChoices.values:
         request.user.watch_price_quality = price_quality
+
+    # The rating sources are only on the page when the server has an MDBList key
+    if mdblist.is_enabled():
+        rating_sources = request.POST.getlist("rating_sources")
+        request.user.rating_sources = [
+            source for source in mdblist.SOURCE_NAMES if source in rating_sources
+        ]
 
     # Update user preferences for each media type
     for media_type in media_types:

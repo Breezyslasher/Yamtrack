@@ -20,6 +20,11 @@ VALID_SEARCH_TYPES = [
 WATCH_PROVIDER_REGION_UNSET = "UNSET"
 
 
+def default_rating_sources():
+    """Return the MDBList rating sources shown until the user picks others."""
+    return ["tomatoes", "popcorn", "imdb", "metacritic"]
+
+
 def generate_token():
     """Generate a user token."""
     return secrets.token_urlsafe(24)
@@ -402,6 +407,13 @@ class User(AbstractUser):
         default=WatchPriceQualityChoices.LOWEST,
         choices=WatchPriceQualityChoices.choices,
         help_text="Video quality to show rent and buy prices for",
+    )
+
+    # Sites whose ratings are shown on the media details, from MDBList
+    rating_sources = models.JSONField(
+        default=default_rating_sources,
+        blank=True,
+        help_text="MDBList rating sources to show on the media details",
     )
 
     # Calendar preferences

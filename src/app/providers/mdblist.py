@@ -35,6 +35,20 @@ SOURCE_NAMES = {
 }
 
 
+# How the value of each source reads, unknown ones show their 0 to 100 score
+SOURCE_SCALES = {
+    "imdb": "/10",
+    "tmdb": "%",
+    "trakt": "%",
+    "letterboxd": "/5",
+    "tomatoes": "%",
+    "popcorn": "%",
+    "metacritic": "/100",
+    "metacriticuser": "/10",
+    "rogerebert": "/4",
+    "myanimelist": "/10",
+}
+
 # Websites of the rating sources whose MDBList url is a path on them
 SOURCE_SITES = {
     "tomatoes": "https://www.rottentomatoes.com",
@@ -140,3 +154,14 @@ def media_ratings(media_type, source, media_id):
             },
         )
     return ratings
+
+
+def display_value(rating):
+    """Return the value of a rating as it reads on its site, like 83% or 8.7/10."""
+    scale = SOURCE_SCALES.get(rating["source"])
+    value = rating["value"] if scale else rating["score"]
+    if value is None:
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return f"{value}{scale or '%'}"
