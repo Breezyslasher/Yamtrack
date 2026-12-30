@@ -29,7 +29,7 @@ RATINGS = [
     },
     {
         "source": "tomatoes",
-        "name": "Rotten Tomatoes",
+        "name": "Tomatometer",
         "value": 83,
         "score": 83,
         "votes": 209,
@@ -37,7 +37,7 @@ RATINGS = [
     },
     {
         "source": "popcorn",
-        "name": "Rotten Tomatoes Audience",
+        "name": "Popcornmeter",
         "value": 85,
         "score": 85,
         "votes": 250000,
@@ -99,7 +99,7 @@ class ExternalRatingsTests(TestCase):
             ],
             [("tomatoes", "83%"), ("popcorn", "85%"), ("rogerebert", "3/4")],
         )
-        self.assertContains(response, "Rotten Tomatoes Audience")
+        self.assertContains(response, "Popcornmeter")
         self.assertContains(response, "https://www.rottentomatoes.com/m/matrix")
         self.assertNotContains(response, "Letterboxd")
         self.assertContains(response, "https://mdblist.com")

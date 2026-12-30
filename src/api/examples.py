@@ -609,7 +609,7 @@ RATINGS_EXAMPLE = _example(
             },
             {
                 "source": "tomatoes",
-                "name": "Rotten Tomatoes",
+                "name": "Tomatometer",
                 "value": 83,
                 "score": 83,
                 "votes": 209,
@@ -617,7 +617,7 @@ RATINGS_EXAMPLE = _example(
             },
             {
                 "source": "popcorn",
-                "name": "Rotten Tomatoes Audience",
+                "name": "Popcornmeter",
                 "value": 85,
                 "score": 85,
                 "votes": 250000,

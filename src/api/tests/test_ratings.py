@@ -135,14 +135,14 @@ class MediaRatingsTests(YamtrackApiTestCase):
                 ("trakt", "Trakt", 87, 87, None),
                 (
                     "tomatoes",
-                    "Rotten Tomatoes",
+                    "Tomatometer",
                     83,
                     83,
                     "https://www.rottentomatoes.com/m/matrix",
                 ),
                 (
                     "popcorn",
-                    "Rotten Tomatoes Audience",
+                    "Popcornmeter",
                     85,
                     85,
                     "https://www.rottentomatoes.com/m/matrix",

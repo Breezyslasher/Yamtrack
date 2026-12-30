@@ -11060,13 +11060,13 @@ paths:
                       votes: 2303847
                       url: https://www.imdb.com/title/tt0133093/
                     - source: tomatoes
-                      name: Rotten Tomatoes
+                      name: Tomatometer
                       value: 83
                       score: 83
                       votes: 209
                       url: https://www.rottentomatoes.com/m/matrix
                     - source: popcorn
-                      name: Rotten Tomatoes Audience
+                      name: Popcornmeter
                       value: 85
                       score: 85
                       votes: 250000
