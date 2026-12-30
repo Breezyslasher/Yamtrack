@@ -35,6 +35,14 @@ SOURCE_NAMES = {
 }
 
 
+# Websites of the rating sources whose MDBList url is a path on them
+SOURCE_SITES = {
+    "tomatoes": "https://www.rottentomatoes.com",
+    "popcorn": "https://www.rottentomatoes.com",
+    "letterboxd": "https://letterboxd.com",
+}
+
+
 def is_enabled():
     """Return whether an MDBList API key is configured."""
     return bool(settings.MDBLIST_API)
@@ -80,10 +88,41 @@ def get_media(media_type, source, media_id):
     return data
 
 
+def rating_url(source_key, url, item):
+    """Return the full link of a rating on its site, None when unknown.
+
+    MDBList gives a path on the site (``/m/matrix``), a slug or an unrelated
+    number, so the link is built from the path or from the ids of the item.
+    """
+    ids = item.get("ids") or {}
+    is_show = item.get("type") == "show"
+    path = url if isinstance(url, str) and url else None
+    if path and path.startswith(("https://", "http://")):
+        link = path
+    elif source_key in SOURCE_SITES and path:
+        link = SOURCE_SITES[source_key] + "/" + path.lstrip("/")
+    elif source_key == "metacritic" and path:
+        kind = "tv" if is_show else "movie"
+        link = f"https://www.metacritic.com/{kind}/{path.strip('/')}/"
+    elif source_key == "rogerebert" and path:
+        link = f"https://www.rogerebert.com/reviews/{path.strip('/')}"
+    elif source_key == "imdb" and ids.get("imdb"):
+        link = f"https://www.imdb.com/title/{ids['imdb']}/"
+    elif source_key == "tmdb" and ids.get("tmdb"):
+        kind = "tv" if is_show else "movie"
+        link = f"https://www.themoviedb.org/{kind}/{ids['tmdb']}"
+    elif source_key == "myanimelist" and ids.get("mal"):
+        link = f"https://myanimelist.net/anime/{ids['mal']}"
+    else:
+        link = None
+    return link
+
+
 def media_ratings(media_type, source, media_id):
     """Return the ratings of a media from every source MDBList has."""
+    item = get_media(media_type, source, media_id)
     ratings = []
-    for rating in get_media(media_type, source, media_id).get("ratings") or []:
+    for rating in item.get("ratings") or []:
         source_key = rating.get("source")
         value = rating.get("value")
         score = rating.get("score")
@@ -97,7 +136,7 @@ def media_ratings(media_type, source, media_id):
                 "value": value,
                 "score": score,
                 "votes": rating.get("votes"),
-                "url": rating.get("url") or None,
+                "url": rating_url(source_key, rating.get("url"), item),
             },
         )
     return ratings

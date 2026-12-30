@@ -9,22 +9,66 @@ from app.providers import mdblist
 
 from .base import YamtrackApiTestCase
 
+# Trimmed from a real MDBList response
 MDBLIST_MOVIE = {
     "title": "The Matrix",
+    "type": "movie",
+    "ids": {"imdb": "tt0133093", "trakt": 481, "tmdb": 603, "mal": None},
     "ratings": [
-        {"source": "imdb", "value": 8.7, "score": 87, "votes": 2100000},
+        {"source": "imdb", "value": 8.7, "score": 87, "votes": 2303847, "url": 262},
+        {
+            "source": "metacritic",
+            "value": 73,
+            "score": 73,
+            "votes": 36,
+            "url": "/the-matrix",
+        },
+        {
+            "source": "metacriticuser",
+            "value": None,
+            "score": None,
+            "votes": None,
+            "url": None,
+        },
+        {"source": "trakt", "value": 87, "score": 87, "votes": 64178, "url": None},
         {
             "source": "tomatoes",
             "value": 83,
             "score": 83,
-            "votes": 205,
-            "url": "https://www.rottentomatoes.com/m/matrix",
+            "votes": 209,
+            "url": "/m/matrix",
+            "fresh": 1,
         },
-        {"source": "popcorn", "value": 85, "score": 85, "votes": 33000000},
-        {"source": "metacritic", "value": 73, "score": 73, "votes": 35},
-        # Sources without data for the media come with empty values
-        {"source": "letterboxd", "value": None, "score": None, "votes": None},
-        {"source": "newsite", "value": 4, "score": 80, "votes": 10},
+        {
+            "source": "popcorn",
+            "value": 85,
+            "score": 85,
+            "votes": 250000,
+            "url": "/m/matrix",
+        },
+        {"source": "tmdb", "value": 82, "score": 82, "votes": 29675, "url": None},
+        {
+            "source": "letterboxd",
+            "value": 4.2,
+            "score": 84,
+            "votes": 3309406,
+            "url": "/film/the-matrix/",
+        },
+        {
+            "source": "rogerebert",
+            "value": 3.0,
+            "score": None,
+            "votes": None,
+            "url": "the-matrix-1999",
+        },
+        {
+            "source": "myanimelist",
+            "value": None,
+            "score": None,
+            "votes": None,
+            "url": None,
+        },
+        {"source": "newsite", "value": 4, "score": 80, "votes": 10, "url": "/x"},
     ],
 }
 
@@ -75,20 +119,52 @@ class MediaRatingsTests(YamtrackApiTestCase):
         self.assertEqual(payload["attribution"], "Data via MDBList")
         self.assertEqual(payload["attribution_url"], "https://mdblist.com")
         self.assertEqual(
-            [(r["source"], r["name"], r["score"]) for r in payload["ratings"]],
             [
-                ("imdb", "IMDb", 87),
-                ("tomatoes", "Rotten Tomatoes", 83),
-                ("popcorn", "Rotten Tomatoes Audience", 85),
-                ("metacritic", "Metacritic", 73),
-                ("newsite", "newsite", 80),
+                (r["source"], r["name"], r["value"], r["score"], r["url"])
+                for r in payload["ratings"]
+            ],
+            [
+                ("imdb", "IMDb", 8.7, 87, "https://www.imdb.com/title/tt0133093/"),
+                (
+                    "metacritic",
+                    "Metacritic",
+                    73,
+                    73,
+                    "https://www.metacritic.com/movie/the-matrix/",
+                ),
+                ("trakt", "Trakt", 87, 87, None),
+                (
+                    "tomatoes",
+                    "Rotten Tomatoes",
+                    83,
+                    83,
+                    "https://www.rottentomatoes.com/m/matrix",
+                ),
+                (
+                    "popcorn",
+                    "Rotten Tomatoes Audience",
+                    85,
+                    85,
+                    "https://www.rottentomatoes.com/m/matrix",
+                ),
+                ("tmdb", "TMDB", 82, 82, "https://www.themoviedb.org/movie/603"),
+                (
+                    "letterboxd",
+                    "Letterboxd",
+                    4.2,
+                    84,
+                    "https://letterboxd.com/film/the-matrix/",
+                ),
+                (
+                    "rogerebert",
+                    "Roger Ebert",
+                    3.0,
+                    None,
+                    "https://www.rogerebert.com/reviews/the-matrix-1999",
+                ),
+                ("newsite", "newsite", 4, 80, None),
             ],
         )
-        self.assertEqual(
-            payload["ratings"][1]["url"],
-            "https://www.rottentomatoes.com/m/matrix",
-        )
-        self.assertIsNone(payload["ratings"][0]["url"])
         url = mock_get.call_args.args[0]
         self.assertEqual(url, "https://api.mdblist.com/tmdb/movie/603/")
         self.assertEqual(mock_get.call_args.kwargs["params"], {"apikey": "key"})
@@ -120,7 +196,7 @@ class MediaRatingsTests(YamtrackApiTestCase):
         response = self.get_ratings()
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.json()["ratings"]), 5)
+        self.assertEqual(len(response.json()["ratings"]), 9)
         mock_get.assert_called_once()
 
     @override_settings(MDBLIST_API="")
