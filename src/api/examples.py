@@ -1003,6 +1003,8 @@ PREFERENCES_EXAMPLE = _example(
         "show_adult_titles": False,
         "week_start_day": "monday",
         "watch_provider_region": "IT",
+        "watch_price_quality": "HD",
+        "rating_sources": ["imdb", "tomatoes", "popcorn", "metacritic"],
     },
 )
 

@@ -1741,6 +1741,12 @@ paths:
                     show_adult_titles: false
                     week_start_day: monday
                     watch_provider_region: IT
+                    watch_price_quality: HD
+                    rating_sources:
+                    - imdb
+                    - tomatoes
+                    - popcorn
+                    - metacritic
                   summary: Preferences
           description: Successful response
         '401':
@@ -1811,6 +1817,12 @@ paths:
                     show_adult_titles: false
                     week_start_day: monday
                     watch_provider_region: IT
+                    watch_price_quality: HD
+                    rating_sources:
+                    - imdb
+                    - tomatoes
+                    - popcorn
+                    - metacritic
                   summary: Preferences
           description: Preferences updated
         '400':
@@ -14166,6 +14178,25 @@ components:
           description: TMDB region of the watch providers, an empty string to disable
             them, or `UNSET` if it was never set.
           maxLength: 5
+        watch_price_quality:
+          allOf:
+          - $ref: '#/components/schemas/WatchPriceQualityEnum'
+          description: |-
+            Video quality of the JustWatch rent and buy prices, the default `quality` of the watch providers endpoints.
+
+            * `lowest` - Lowest price
+            * `SD` - SD
+            * `HD` - HD
+            * `4K` - 4K
+        rating_sources:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: 'Sites whose ratings are shown on the media details of the
+            web UI, from the sources of the media ratings endpoint: `imdb`, `tmdb`,
+            `trakt`, `letterboxd`, `tomatoes`, `popcorn`, `metacritic`, `metacriticuser`,
+            `rogerebert`, `myanimelist`.'
     PatchedUpdateAnimeRequest:
       type: object
       description: Serializer for updating anime media items.
@@ -14776,9 +14807,29 @@ components:
           description: TMDB region of the watch providers, an empty string to disable
             them, or `UNSET` if it was never set.
           maxLength: 5
+        watch_price_quality:
+          allOf:
+          - $ref: '#/components/schemas/WatchPriceQualityEnum'
+          description: |-
+            Video quality of the JustWatch rent and buy prices, the default `quality` of the watch providers endpoints.
+
+            * `lowest` - Lowest price
+            * `SD` - SD
+            * `HD` - HD
+            * `4K` - 4K
+        rating_sources:
+          type: array
+          items:
+            type: string
+          description: 'Sites whose ratings are shown on the media details of the
+            web UI, from the sources of the media ratings endpoint: `imdb`, `tmdb`,
+            `trakt`, `letterboxd`, `tomatoes`, `popcorn`, `metacritic`, `metacriticuser`,
+            `rogerebert`, `myanimelist`.'
       required:
       - language
+      - rating_sources
       - show_adult_titles
+      - watch_price_quality
       - watch_provider_region
       - week_start_day
     PublicProfile:
@@ -15289,6 +15340,18 @@ components:
       required:
       - id
       - username
+    WatchPriceQualityEnum:
+      enum:
+      - lowest
+      - SD
+      - HD
+      - 4K
+      type: string
+      description: |-
+        * `lowest` - Lowest price
+        * `SD` - SD
+        * `HD` - HD
+        * `4K` - 4K
     WatchProvider:
       type: object
       description: Serializer for a single watch provider.

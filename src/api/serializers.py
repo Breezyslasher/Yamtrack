@@ -30,13 +30,14 @@ from app.models import (
     Sources,
     Status,
 )
-from app.providers import tmdb
+from app.providers import mdblist, tmdb
 from events.models import Event
 from lists.models import CustomList, CustomListItem
 from users.models import (
     WATCH_PROVIDER_REGION_UNSET,
     MediaStatusChoices,
     User,
+    WatchPriceQualityChoices,
     WeekStartDayChoices,
 )
 
@@ -526,6 +527,8 @@ GENERAL_PREFERENCE_FIELDS = (
     "show_adult_titles",
     "week_start_day",
     "watch_provider_region",
+    "watch_price_quality",
+    "rating_sources",
 )
 
 # Preferences that only change the web UI
@@ -618,10 +621,34 @@ class PreferencesSerializer(serializers.ModelSerializer):
             f"or `{WATCH_PROVIDER_REGION_UNSET}` if it was never set."
         ),
     )
+    watch_price_quality = serializers.ChoiceField(
+        choices=WatchPriceQualityChoices.choices,
+        help_text=(
+            "Video quality of the JustWatch rent and buy prices, the default "
+            "`quality` of the watch providers endpoints."
+        ),
+    )
+    rating_sources = serializers.ListField(
+        child=serializers.CharField(),
+        allow_empty=True,
+        help_text=(
+            "Sites whose ratings are shown on the media details of the web UI, "
+            "from the sources of the media ratings endpoint: "
+            + ", ".join(f"`{source}`" for source in mdblist.SOURCE_NAMES)
+            + "."
+        ),
+    )
 
     class Meta:  # noqa: D106
         model = User
         fields = GENERAL_PREFERENCE_FIELDS
+
+    def validate_rating_sources(self, value):
+        """Keep each known source once, in the order the web UI shows them."""
+        if unknown := sorted(set(value) - set(mdblist.SOURCE_NAMES)):
+            msg = f"Unknown rating sources: {', '.join(unknown)}."
+            raise serializers.ValidationError(msg)
+        return [source for source in mdblist.SOURCE_NAMES if source in value]
 
     def validate_watch_provider_region(self, value):
         """Check that the region is one of the TMDB watch provider regions."""

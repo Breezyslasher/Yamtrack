@@ -54,12 +54,45 @@ class PreferencesTests(YamtrackApiTestCase):
             ("week_start_day", "friday"),
             ("language", "xx"),
             ("tv_enabled", "maybe"),
+            ("watch_price_quality", "8K"),
+            ("rating_sources", ["tomatoes", "unknown"]),
+            ("rating_sources", "tomatoes"),
         ):
             with self.subTest(field=field):
                 response = self._patch({field: value})
 
                 self.assertEqual(response.status_code, 400)
                 self.assertIn(field, response.json()["errors"])
+
+    def test_price_quality_and_rating_sources(self):
+        """The price quality and the rating sources are general preferences."""
+        response = self.call_api("get", "api_me_preferences", headers=self.auth_headers)
+        self.assertEqual(response.json()["watch_price_quality"], "lowest")
+        self.assertEqual(
+            response.json()["rating_sources"],
+            ["tomatoes", "popcorn", "imdb", "metacritic"],
+        )
+
+        response = self._patch(
+            {
+                "watch_price_quality": "4K",
+                "rating_sources": ["letterboxd", "imdb", "imdb"],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.user1.refresh_from_db()
+        self.assertEqual(self.user1.watch_price_quality, "4K")
+        # Each source once, in the order of the web UI
+        self.assertEqual(self.user1.rating_sources, ["imdb", "letterboxd"])
+
+    def test_rating_sources_can_be_empty(self):
+        """An empty list hides every rating."""
+        response = self._patch({"rating_sources": []})
+
+        self.assertEqual(response.status_code, 200)
+        self.user1.refresh_from_db()
+        self.assertEqual(self.user1.rating_sources, [])
 
     @patch("app.providers.tmdb.watch_provider_regions", return_value=REGIONS)
     def test_watch_provider_region_must_be_a_tmdb_region(self, _regions):
