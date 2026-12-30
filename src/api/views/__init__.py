@@ -65,8 +65,10 @@ from .profiles import (
     UserProfileView,
 )
 from .providers import (
+    MediaEpisodeWatchProvidersView,
     MediaSeasonWatchProvidersView,
     MediaWatchProvidersView,
+    WatchProviderListView,
 )
 from .search import (
     SearchProviderView,
@@ -116,6 +118,7 @@ __all__ = [
     "MediaEpisodeListDetailView",
     "MediaEpisodeListsView",
     "MediaEpisodeSyncView",
+    "MediaEpisodeWatchProvidersView",
     "MediaImagesView",
     "MediaListDetailView",
     "MediaListView",
@@ -149,5 +152,6 @@ __all__ = [
     "TokenView",
     "UserMediaTypeListView",
     "UserProfileView",
+    "WatchProviderListView",
     "WebUIPreferencesView",
 ]

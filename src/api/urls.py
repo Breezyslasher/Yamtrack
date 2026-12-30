@@ -159,6 +159,11 @@ urlpatterns = [
         name="api_media_episode_list_detail",
     ),
     re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/(?P<episode_number>\d+)/providers/?$",
+        views.MediaEpisodeWatchProvidersView.as_view(),
+        name="api_media_episode_providers",
+    ),
+    re_path(
         r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/(?P<episode_number>\d+)/sync/?$",
         views.MediaEpisodeSyncView.as_view(),
         name="api_media_episode_sync",
@@ -261,12 +266,6 @@ urlpatterns = [
         name="api_person_known_for",
     ),
     re_path(
-        r"^search/(?P<media_type>[^/]+)/?$",
-        views.SearchProviderView.as_view(),
-        name="api_search_provider",
-    ),
-    re_path(r"^statistics/?$", views.StatisticsView.as_view(), name="api_statistics"),
-    re_path(
         r"^users/(?P<username>[^/]+)/?$",
         views.UserProfileView.as_view(),
         name="api_user_profile",
@@ -276,6 +275,17 @@ urlpatterns = [
         views.UserMediaTypeListView.as_view(),
         name="api_user_media_type_list",
     ),
+    re_path(
+        r"^providers/?$",
+        views.WatchProviderListView.as_view(),
+        name="api_providers",
+    ),
+    re_path(
+        r"^search/(?P<media_type>[^/]+)/?$",
+        views.SearchProviderView.as_view(),
+        name="api_search_provider",
+    ),
+    re_path(r"^statistics/?$", views.StatisticsView.as_view(), name="api_statistics"),
 ]
 
 if settings.SPECTACULAR_ENABLE_SERVE:

@@ -111,6 +111,9 @@
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/lists/{list_id}/`
     - [x] DELETE: Delete tracked item from specific list
     - [x] PUT: Add tracked item to specific list
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/providers/`
+    - [x] GET: Get where to watch an episode if media is tv serie (no charge and paid providers)
+        - TMDB has no providers per episode, so these are the season's. When `JUSTWATCH_ENABLED` is set and JustWatch has the episode, they are replaced by its offers, with the episode's own `link` and `tv_link`. Accepts the `region` and `quality` parameters of the media providers endpoint.
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/sync/`
     - [x] POST: Update metadata of tracked episode (season)
 - [x] `/api/v1/search/{media_type}/`
@@ -163,6 +166,7 @@
         - Extra artwork is added from Fanart.tv for movies and tv series (only when `FANART_API` is set), from AniList for anime and manga, and from MangaDex for manga. Each image has a `source`.
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/providers/`
     - [x] GET: Get where to watch a movie or tv serie (no charge and paid providers)
+        - When `JUSTWATCH_ENABLED` is set and JustWatch has the media, the providers come from JustWatch (more up to date than TMDB), each with a direct `link`, a `tv_link` that starts the media in the provider's Android TV app (null when JustWatch has none) and `buy_price` / `rent_price`. Physical media stores are left out. Prices follow the user's price quality preference or the `quality` parameter (`lowest`, `SD`, `HD`, `4K`).
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/cover/`
     - [x] DELETE: Reset the season cover to the provider image
     - [x] GET: Get the current season cover
@@ -179,6 +183,9 @@
     - [x] GET: Get profile images of a person
 - [x] `/api/v1/people/{source}/{person_id}/known_for/`
     - [x] GET: Get movies and tv series a person is known for as cast or crew, optionally filtered by `media_type` (`movie` or `tv`) and `department`
+- [x] `/api/v1/providers/`
+    - [x] GET: List every watch provider of a region (`region` query parameter, default: user's watch provider region), with icons, sorted by display priority
+        - When `JUSTWATCH_ENABLED` is set, providers only JustWatch lists are added after TMDB's
 - [x] `/api/v1/users/{username}/`
     - [x] GET: Get a public profile
 - [x] `/api/v1/users/{username}/media/{media_type}/`
