@@ -1783,6 +1783,36 @@ class WatchProviderSerializer(serializers.Serializer):
     )
 
 
+class RatingSerializer(serializers.Serializer):
+    """Serializer for the rating of a media from another site."""
+
+    source = serializers.CharField(help_text="MDBList key of the rating source.")
+    name = serializers.CharField(help_text="Display name of the rating source.")
+    value = serializers.FloatField(
+        allow_null=True,
+        help_text="Rating on the scale of its source.",
+    )
+    score = serializers.FloatField(
+        allow_null=True,
+        help_text="Rating on a 0 to 100 scale.",
+    )
+    votes = serializers.IntegerField(allow_null=True)
+    url = serializers.URLField(allow_null=True)
+
+
+class RatingsResponseSerializer(serializers.Serializer):
+    """Serializer for the media ratings endpoint."""
+
+    enabled = serializers.BooleanField(
+        help_text="Whether the server has an MDBList API key to get ratings.",
+    )
+    ratings = RatingSerializer(many=True)
+    attribution = serializers.CharField(
+        help_text="Credit to show with the ratings, as MDBList requires.",
+    )
+    attribution_url = serializers.URLField()
+
+
 class WatchProvidersResponseSerializer(serializers.Serializer):
     """Serializer for watch providers endpoint."""
 

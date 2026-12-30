@@ -231,6 +231,11 @@ urlpatterns = [
         name="api_media_providers",
     ),
     re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/ratings/?$",
+        views.MediaRatingsView.as_view(),
+        name="api_media_ratings",
+    ),
+    re_path(
         r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/cover/?$",
         views.MediaSeasonCoverView.as_view(),
         name="api_media_season_cover",

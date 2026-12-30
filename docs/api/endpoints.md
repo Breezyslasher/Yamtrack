@@ -167,6 +167,8 @@
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/providers/`
     - [x] GET: Get where to watch a movie or tv serie (no charge and paid providers)
         - When `JUSTWATCH_ENABLED` is set and JustWatch has the media, the providers come from JustWatch (more up to date than TMDB), each with a direct `link`, a `tv_link` that starts the media in the provider's Android TV app (null when JustWatch has none) and `buy_price` / `rent_price`. Physical media stores are left out. Prices follow the user's price quality preference or the `quality` parameter (`lowest`, `SD`, `HD`, `4K`).
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/ratings/`
+    - [x] GET: Get the ratings of a movie or tv serie (TMDB) or anime (MAL) on other sites: Rotten Tomatoes critics and audience, Metacritic, IMDb, Letterboxd, Trakt and more, from MDBList (only when `MDBLIST_API` is set). Show "Data via MDBList", linked to mdblist.com, with the ratings.
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/cover/`
     - [x] DELETE: Reset the season cover to the provider image
     - [x] GET: Get the current season cover

@@ -465,6 +465,9 @@ JUSTWATCH_ENABLED = config("JUSTWATCH_ENABLED", default=False, cast=bool)
 # Optional, enables extra artwork from Fanart.tv when set
 FANART_API = config("FANART_API", default=secret("FANART_API_FILE", ""))
 
+# Optional, enables the ratings of other sites from MDBList when set
+MDBLIST_API = config("MDBLIST_API", default=secret("MDBLIST_API_FILE", ""))
+
 MAL_API = config(
     "MAL_API",
     default=secret(

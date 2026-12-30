@@ -594,6 +594,41 @@ WATCH_PROVIDERS_EXAMPLE = _example(
     },
 )
 
+RATINGS_EXAMPLE = _example(
+    "Ratings",
+    {
+        "enabled": True,
+        "ratings": [
+            {
+                "source": "tomatoes",
+                "name": "Rotten Tomatoes",
+                "value": 83,
+                "score": 83,
+                "votes": 205,
+                "url": "https://www.rottentomatoes.com/m/matrix",
+            },
+            {
+                "source": "popcorn",
+                "name": "Rotten Tomatoes Audience",
+                "value": 85,
+                "score": 85,
+                "votes": 33000000,
+                "url": None,
+            },
+            {
+                "source": "imdb",
+                "name": "IMDb",
+                "value": 8.7,
+                "score": 87,
+                "votes": 2100000,
+                "url": None,
+            },
+        ],
+        "attribution": "Data via MDBList",
+        "attribution_url": "https://mdblist.com",
+    },
+)
+
 CAST_EXAMPLE = _example(
     "Cast",
     {

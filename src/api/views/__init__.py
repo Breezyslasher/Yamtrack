@@ -70,6 +70,9 @@ from .providers import (
     MediaWatchProvidersView,
     WatchProviderListView,
 )
+from .ratings import (
+    MediaRatingsView,
+)
 from .search import (
     SearchProviderView,
 )
@@ -123,6 +126,7 @@ __all__ = [
     "MediaListDetailView",
     "MediaListView",
     "MediaListsView",
+    "MediaRatingsView",
     "MediaRecommendationsView",
     "MediaSeasonChangesHistoryView",
     "MediaSeasonConsumptionEntryDetailView",

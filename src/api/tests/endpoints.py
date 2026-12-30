@@ -281,6 +281,7 @@ def get_endpoint_cases() -> list[EndpointCase]:
         EndpointCase("get", "api_media_crew", args=("movie", "tmdb", 1)),
         EndpointCase("get", "api_media_images", args=("movie", "tmdb", 1)),
         EndpointCase("get", "api_media_providers", args=("movie", "tmdb", 1)),
+        EndpointCase("get", "api_media_ratings", args=("movie", "tmdb", 1)),
         EndpointCase(
             "post",
             "api_media_season_detail",

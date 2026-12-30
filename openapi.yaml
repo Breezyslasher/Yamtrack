@@ -10989,6 +10989,145 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/media/{media_type}/{source}/{media_id}/ratings/:
+    get:
+      operationId: media_ratings_get
+      description: Ratings of the media on other sites, such as the Rotten Tomatoes
+        critics and audience scores, Metacritic, IMDb, Letterboxd and Trakt, from
+        MDBList. The server needs the `MDBLIST_API` setting, otherwise `enabled` is
+        false and `ratings` empty. Show `attribution`, linked to `attribution_url`,
+        wherever the ratings appear.
+      summary: Get media ratings
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingsResponse'
+              examples:
+                Ratings:
+                  value:
+                    enabled: true
+                    ratings:
+                    - source: tomatoes
+                      name: Rotten Tomatoes
+                      value: 83
+                      score: 83
+                      votes: 205
+                      url: https://www.rottentomatoes.com/m/matrix
+                    - source: popcorn
+                      name: Rotten Tomatoes Audience
+                      value: 85
+                      score: 85
+                      votes: 33000000
+                      url: null
+                    - source: imdb
+                      name: IMDb
+                      value: 8.7
+                      score: 87
+                      votes: 2100000
+                      url: null
+                    attribution: Data via MDBList
+                    attribution_url: https://mdblist.com
+                  summary: Ratings
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/media/{media_type}/{source}/{media_id}/recommendations/:
     get:
       operationId: media_recommendations_get
@@ -14661,6 +14800,62 @@ components:
         * `current_date` - Current Date
         * `release_date` - Release Date
         * `no_date` - No Date
+    Rating:
+      type: object
+      description: Serializer for the rating of a media from another site.
+      properties:
+        source:
+          type: string
+          description: MDBList key of the rating source.
+        name:
+          type: string
+          description: Display name of the rating source.
+        value:
+          type: number
+          format: double
+          nullable: true
+          description: Rating on the scale of its source.
+        score:
+          type: number
+          format: double
+          nullable: true
+          description: Rating on a 0 to 100 scale.
+        votes:
+          type: integer
+          nullable: true
+        url:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - name
+      - score
+      - source
+      - url
+      - value
+      - votes
+    RatingsResponse:
+      type: object
+      description: Serializer for the media ratings endpoint.
+      properties:
+        enabled:
+          type: boolean
+          description: Whether the server has an MDBList API key to get ratings.
+        ratings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rating'
+        attribution:
+          type: string
+          description: Credit to show with the ratings, as MDBList requires.
+        attribution_url:
+          type: string
+          format: uri
+      required:
+      - attribution
+      - attribution_url
+      - enabled
+      - ratings
     RelatedResponse:
       type: object
       description: Serializer for related media endpoint.
